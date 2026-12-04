@@ -14,7 +14,7 @@ from pathlib import Path
 
 import markupsafe
 import yaml
-from jinja2.ext import loopcontrols
+from jinja2.ext import Extension, loopcontrols
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from PIL import Image
 
@@ -121,11 +121,17 @@ def update_message_metadata(metadata_dict, role, index, **fields):
 
     metadata_dict[key].update(fields)
 
+class GenerationTag(Extension):  # Custom Jinja2 extension for handling generation blocks
+    tags = {"generation"}
+
+    def parse(self, parser):
+        next(parser.stream)
+        return parser.parse_statements(['name:endgeneration'], drop_needle=True)
 
 jinja_env = ImmutableSandboxedEnvironment(
     trim_blocks=True,
     lstrip_blocks=True,
-    extensions=[loopcontrols]
+    extensions=[loopcontrols, GenerationTag]
 )
 
 
