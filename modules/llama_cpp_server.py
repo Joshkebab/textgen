@@ -461,7 +461,7 @@ class LlamaServer:
         if shared.args.cpu_moe:
             cmd.append("--cpu-moe")
         if shared.args.no_mmap:
-            cmd.append("--no-mmap")
+            cmd += ["--load-mode", "none"]
         if shared.args.mlock:
             cmd.append("--mlock")
         if shared.args.tensor_split:
